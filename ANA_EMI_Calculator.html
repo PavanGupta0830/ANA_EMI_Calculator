@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ANA Enterprises - Official EMI Software. Professional Financial Calculator.">
+    <meta name="keywords" content="EMI Calculator, Finance, Loan, ANA Enterprises, Mortgage">
+    <meta name="author" content="ANA Enterprises">
+    <title>ANA Enterprises – Official EMI Software</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        :root {
+            --primary-green: #0ba360;
+            --dark-green: #057a46;
+            --gradient-bg: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --text-color: #333;
+            --light-text: #666;
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: var(--gradient-bg);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text-color);
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 1000px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Header Section */
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            border-bottom: 1px solid #eee;
+            background: rgba(255,255,255,0.5);
+        }
+
+        .logo-container img {
+            max-height: 80px;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            color: var(--dark-green);
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .contact-info {
+            font-size: 0.9rem;
+            color: var(--light-text);
+            font-weight: 500;
+        }
+
+        .contact-info span {
+            margin: 0 10px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        /* Main Layout */
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 30px;
+            gap: 40px;
+        }
+
+        .input-section, .output-section {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        /* Input Styles */
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark-green);
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+            background: #fff;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 3px rgba(11, 163, 96, 0.1);
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-width: 140px;
+            font-size: 0.95rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn-calculate {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(56, 239, 125, 0.4);
+        }
+
+        .btn-pdf {
+            background: #fff;
+            color: #d32f2f;
+            border: 2px solid #d32f2f;
+        }
+        
+        .btn-pdf:hover {
+            background: #d32f2f;
+            color: white;
+        }
+
+        .btn-whatsapp {
+            background: #fff;
+            color: #25D366;
+            border: 2px solid #25D366;
+        }
+
+        .btn-whatsapp:hover {
+            background: #25D366;
+            color: white;
+        }
+
+        /* Results Cards */
+        .result-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border-left: 4px solid var(--primary-green);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .card h3 {
+            font-size: 0.8rem;
+            color: var(--light-text);
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .card p {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .card.highlight p {
+            color: var(--primary-green);
+            font-size: 1.4rem;
+        }
+
+        /* Table */
+        .table-container {
+            max-height: 400px;
+            overflow-y: auto;
+            border-radius: 10px;
+            border: 1px solid #eee;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        thead {
+            background: var(--primary-green);
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+
+        th:first-child, td:first-child {
+            text-align: left;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        /* Error Message */
+        .error-msg {
+            color: #d32f2f;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+            font-weight: 500;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+                padding: 20px;
+            }
+            header h1 {
+                font-size: 1.2rem;
+            }
+            .contact-info {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="logo-container">
+            <img src="ANA Enterprises Logo_1.png" alt="ANA Enterprises Logo" id="companyLogo" onerror="this.style.display='none'; document.getElementById('alt-logo').style.display='block';">
+            <h1 id="alt-logo" style="display:none; color: var(--primary-green);">ANA ENTERPRISES</h1>
+        </div>
+        <h1>Official EMI Software</h1>
+        <div class="contact-info">
+            <span>📞 +91 9664669669</span>
+            <span>📞 +91 9930955316</span>
+        </div>
+    </header>
+
+    <div class="main-content">
+        <div class="input-section">
+            <div class="form-group">
+                <label for="clientName">Client Name</label>
+                <input type="text" id="clientName" placeholder="Enter full name">
+            </div>
+
+            <div class="form-group">
+                <label for="loanAmount">Loan Amount (₹)</label>
+                <input type="number" id="loanAmount" placeholder="e.g. 500000">
+            </div>
+
+            <div class="form-group">
+                <label for="interestRate">Interest Rate (% P.A.)</label>
+                <input type="number" id="interestRate" placeholder="e.g. 10.5" step="0.01">
+            </div>
+
+            <div class="form-group">
+                <label for="loanTenure">Tenure (Years)</label>
+                <input type="number" id="loanTenure" placeholder="e.g. 5">
+            </div>
+
+            <p class="error-msg" id="errorMsg">Please fill all fields correctly.</p>
+
+            <div class="btn-group">
+                <button class="btn btn-calculate" onclick="calculateEMI()">
+                    <span>🧮</span> Calculate EMI
+                </button>
+            </div>
+        </div>
+
+        <div class="output-section" id="outputSection" style="opacity: 0.5; pointer-events: none;">
+            <div class="result-cards">
+                <div class="card highlight">
+                    <h3>Monthly EMI</h3>
+                    <p id="resEMI">₹ 0</p>
+                </div>
+                <div class="card">
+                    <h3>Total Interest</h3>
+                    <p id="resInterest">₹ 0</p>
+                </div>
+                <div class="card">
+                    <h3>Total Payment</h3>
+                    <p id="resTotal">₹ 0</p>
+                </div>
+            </div>
+
+            <div class="btn-group" style="margin-top: 10px; margin-bottom: 20px;">
+                <button class="btn btn-pdf" onclick="generatePDF()">
+                    <span>📄</span> Download PDF
+                </button>
+                <button class="btn btn-whatsapp" onclick="shareWhatsApp()">
+                    <span>💬</span> WhatsApp
+                </button>
+            </div>
+
+            <div class="table-container">
+                <table id="scheduleTable">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>EMI</th>
+                            <th>Principal</th>
+                            <th>Interest</th>
+                            <th>Balance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Global State
+    let currentData = {
+        name: '',
+        loan: 0,
+        rate: 0,
+        years: 0,
+        emi: 0,
+        totalInterest: 0,
+        totalPayment: 0,
+        schedule: []
+    };
+
+    function formatCurrency(num) {
+        return "₹ " + num.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    }
+
+    function calculateEMI() {
+        const name = document.getElementById('clientName').value.trim();
+        const P = parseFloat(document.getElementById('loanAmount').value);
+        const R_annual = parseFloat(document.getElementById('interestRate').value);
+        const years = parseFloat(document.getElementById('loanTenure').value);
+        const errorMsg = document.getElementById('errorMsg');
+        const outputSection = document.getElementById('outputSection');
+
+        // Validation
+        if (!name || isNaN(P) || isNaN(R_annual) || isNaN(years) || P <= 0 || R_annual <= 0 || years <= 0) {
+            errorMsg.style.display = 'block';
+            outputSection.style.opacity = '0.5';
+            outputSection.style.pointerEvents = 'none';
+            return;
+        }
+
+        errorMsg.style.display = 'none';
+        outputSection.style.opacity = '1';
+        outputSection.style.pointerEvents = 'all';
+
+        // Calculation Logic
+        const r = R_annual / 12 / 100;
+        const n = years * 12;
+        
+        // EMI Formula: E = P * r * (1+r)^n / ((1+r)^n - 1)
+        const emi = (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+        const totalPayment = emi * n;
+        const totalInterest = totalPayment - P;
+
+        // Save Data
+        currentData = {
+            name: name,
+            loan: P,
+            rate: R_annual,
+            years: years,
+            emi: emi,
+            totalInterest: totalInterest,
+            totalPayment: totalPayment,
+            schedule: []
+        };
+
+        // Update Summary UI
+        document.getElementById('resEMI').innerText = formatCurrency(emi);
+        document.getElementById('resInterest').innerText = formatCurrency(totalInterest);
+        document.getElementById('resTotal').innerText = formatCurrency(totalPayment);
+
+        // Generate Table
+        const tbody = document.querySelector('#scheduleTable tbody');
+        tbody.innerHTML = '';
+        
+        let balance = P;
+        
+        for (let i = 1; i <= n; i++) {
+            const interestComponent = balance * r;
+            const principalComponent = emi - interestComponent;
+            balance = balance - principalComponent;
+
+            if (balance < 0) balance = 0; // Floating point fix
+
+            currentData.schedule.push([
+                i,
+                emi.toFixed(0),
+                principalComponent.toFixed(0),
+                interestComponent.toFixed(0),
+                balance.toFixed(0)
+            ]);
+
+            const row = `
+                <tr>
+                    <td>${i}</td>
+                    <td>${Math.round(emi).toLocaleString('en-IN')}</td>
+                    <td>${Math.round(principalComponent).toLocaleString('en-IN')}</td>
+                    <td>${Math.round(interestComponent).toLocaleString('en-IN')}</td>
+                    <td>${Math.round(balance).toLocaleString('en-IN')}</td>
+                </tr>
+            `;
+            tbody.insertAdjacentHTML('beforeend', row);
+        }
+    }
+
+    async function generatePDF() {
+        if (!window.jspdf) {
+            alert('PDF Library loading. Please try again in 2 seconds.');
+            return;
+        }
+        
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        // Convert visible logo to Base64
+        const imgElement = document.getElementById('companyLogo');
+        let imgData = null;
+        
+        // Simple canvas conversion for local images
+        try {
+            const canvas = document.createElement("canvas");
+            canvas.width = imgElement.naturalWidth;
+            canvas.height = imgElement.naturalHeight;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(imgElement, 0, 0);
+            imgData = canvas.toDataURL("image/png");
+        } catch(e) {
+            console.log("Image conversion failed, PDF will be text only");
+        }
+
+        // --- PDF DESIGN ---
+        
+        // Header
+        const pageWidth = doc.internal.pageSize.getWidth();
+        
+        // Add Logo if available
+        if (imgData) {
+            doc.addImage(imgData, 'PNG', 15, 10, 40, 20); // x, y, w, h
+        } else {
+            doc.setFontSize(22);
+            doc.setTextColor(11, 163, 96);
+            doc.text("ANA ENTERPRISES", 15, 25);
+        }
+
+        // Title
+        doc.setFontSize(18);
+        doc.setTextColor(33, 33, 33);
+        doc.text("Loan Amortization Schedule", pageWidth - 15, 25, { align: 'right' });
+        
+        doc.setLineWidth(0.5);
+        doc.setDrawColor(200, 200, 200);
+        doc.line(15, 35, pageWidth - 15, 35);
+
+        // Client & Loan Details
+        doc.setFontSize(12);
+        doc.setTextColor(100);
+        
+        const startY = 45;
+        doc.text(`Client Name: ${currentData.name}`, 15, startY);
+        doc.text(`Loan Amount: ${formatCurrency(currentData.loan)}`, 15, startY + 8);
+        doc.text(`Interest Rate: ${currentData.rate}%`, 15, startY + 16);
+        doc.text(`Tenure: ${currentData.years} Years`, 15, startY + 24);
+
+        // Summary Box
+        doc.setFillColor(245, 255, 250);
+        doc.roundedRect(pageWidth/2, startY - 5, (pageWidth/2) - 15, 35, 3, 3, 'F');
+        
+        doc.setFontSize(11);
+        doc.setTextColor(50);
+        doc.text("Monthly EMI", (pageWidth/2) + 10, startY + 5);
+        doc.setFontSize(14);
+        doc.setTextColor(11, 163, 96); // Green
+        doc.text(formatCurrency(currentData.emi), (pageWidth/2) + 10, startY + 12);
+        
+        doc.setFontSize(11);
+        doc.setTextColor(50);
+        doc.text("Total Payment", (pageWidth/2) + 10, startY + 22);
+        doc.setFontSize(14);
+        doc.setTextColor(0);
+        doc.text(formatCurrency(currentData.totalPayment), (pageWidth/2) + 10, startY + 29);
+
+        // Table
+        doc.autoTable({
+            startY: 85,
+            head: [['Month', 'EMI', 'Principal', 'Interest', 'Balance']],
+            body: currentData.schedule,
+            theme: 'grid',
+            headStyles: { fillColor: [11, 163, 96], textColor: 255 },
+            styles: { fontSize: 9, halign: 'right' },
+            columnStyles: { 0: { halign: 'left' } },
+        });
+
+        // Footer
+        const finalY = doc.internal.pageSize.getHeight() - 20;
+        doc.setFontSize(10);
+        doc.setTextColor(100);
+        doc.text("ANA Enterprises – Official EMI Software", 15, finalY);
+        doc.text("Contact: +91 9664669669 | +91 9930955316", 15, finalY + 6);
+        
+        // Save
+        doc.save(`${currentData.name}_ANA_EMI_Report.pdf`);
+    }
+
+    function shareWhatsApp() {
+        if (currentData.emi === 0) {
+            alert("Please calculate EMI first.");
+            return;
+        }
+
+        const msg = `*ANA Enterprises - EMI Estimate*%0A%0A` +
+                    `*Client Name:* ${currentData.name}%0A` +
+                    `*Loan Amount:* ₹ ${currentData.loan.toLocaleString('en-IN')}%0A` +
+                    `*Monthly EMI:* ₹ ${Math.round(currentData.emi).toLocaleString('en-IN')}%0A` +
+                    `*Total Payment:* ₹ ${Math.round(currentData.totalPayment).toLocaleString('en-IN')}%0A%0A` +
+                    `-----------------------------%0A` +
+                    `For Loans Contact *ANA Enterprises*:%0A` +
+                    `📞 +91 9664669669%0A` +
+                    `📞 +91 9930955316`;
+
+        const url = `https://wa.me/?text=${msg}`;
+        window.open(url, '_blank');
+    }
+</script>
+
+</body>
+</html>
